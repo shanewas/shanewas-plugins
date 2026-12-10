@@ -89,6 +89,7 @@ Apply these constraints to every email, doc, PR description, README, commit mess
 12. Register check: does this read as typed in the venue it lands in (reply box, email, doc), or as an essay pasted into it? → Rewrite at the venue's register (see Contextual Sloppiness).
 13. Sentence-structure check: any sentence that defines its subject ("X is the part that..."), mirrors its pair clause for clause, or lets an abstraction perform a tidy reporting verb ("status shows", "treats it that way")? → Restate it as an event with a concrete subject (see Sentence-Structure Slop).
 14. Beat and voice check: does any paragraph end on a short placed beat, and does the person stay the same from the first sentence to the last? → Fold beats into the flow; hold one voice throughout.
+15. Human-perspective check (2026-12-10): run the Human-Perspective Review below line by line. A detector pass is not a pass.
 
 ---
 
@@ -182,6 +183,33 @@ Two more composed habits ride along with these (both called out by San, 2026-10-
 Uniform finish is the background condition for both: when every sentence is medium-length and lands cleanly, the paragraph reads edited rather than typed, whatever its phrases score. Let lengths scatter — one long loose sentence can carry a paragraph that also holds a four-word one, as long as the short one is not parked at the end as a beat.
 
 ---
+
+### Human-Perspective Review (2026-12-10 — the HN lesson)
+
+The detector passed HN draft v1 and v2; San's ear rejected both ("sloppy sentence", "still sounds like AI"). What fixed v3 was a human-perspective pass on top of the detector. It is now a required step, not an optional polish:
+
+1. **Read each line as a reader, not as the author.** If a line announces its own structure, cut it and state the fact: essay scaffolding openers ("Two design points mattered to me", "I should state the limits plainly"), scaffolding headings ("Limits, honestly:", "What it is not"), and "Through these commands…" style transitions that narrate the document instead of doing the work.
+2. **Prefer the author's own phrasing over newly composed lines.** Before writing a pitch, description or opening, pull the author's README opening, past approved posts and release notes, and reuse those sentences where they still fit. Composed paraphrase is the v2 failure mode: grammatically complete, over-formal, and no person would write it ("provides a mechanism whereby the agent is able to…"). If you paraphrased a source sentence into fancier English, restore the source.
+3. **Break balanced constructions.** "Not X but Y", "X, rather than Y", and matched clause pairs are composed symmetry. State the positive fact once. (Personal preference — "I would rather have that than a wrong click" — is not this shape; it names a real choice.)
+4. **Break tidy three-part parallel lists** when the parallelism is the point (repeated determiner/preposition, equal weight, nothing concrete distinguishing the items). A list that carries distinct facts stays.
+5. **Concrete-detail test, sentence by sentence:** a claim sentence with no number, name, command, file, label or specific event in it is generic until proven otherwise. Add the detail or cut the sentence.
+6. **Stiff-sentence test:** read the sentence aloud. If it is complete, formal and contraction-free in a venue where the author types contractions, rewrite it in the words the author used elsewhere for the same fact.
+
+The detector (v2.4.0+) flags mechanical versions of 1, 3, 4, 5 and 6 as structure issues ("Essay scaffolding", "Balanced contrast construction", "Tidy parallel triad", "Generic claim (no concrete detail)", "Stiff over-formal paraphrase"). Code blocks and command lines are exempt — a `pip install …` line is a known non-finding. Anything the patterns cannot catch without false positives lives here, in this review, and the review is what decides.
+
+**Acceptance bar (San, 2026-12-10, his words: "people don't read a post if it has 1 AI written word or line"):** for public posts the bar is ZERO AI-sounding lines — one flagged line fails the whole draft, whatever the score. The review loop is mechanical: run `detect_slop.py --zero --venue <venue>`, revise every flagged line, re-run, repeat until zero. Then do the human-perspective read for the lines no pattern can catch, also to zero. Never present a public draft as ready while either loop is non-zero.
+
+**Voice reference set:** the comparison standard is the author's own approved writing in `tests/voice/` (README openings, the 2026-11-17 r/SideProject-derived post, approved finals) — read 2–3 samples before drafting or reviewing, and match them. "Sounds like him" beats generic rules.
+
+**Regression corpus:** `tests/corpus.json` + `python scripts/run_regression.py` — every rejected draft must flag its listed issues, every approved final must stay silent on all human-perspective issues. Add each new rejected/approved public draft to the corpus.
+
+**Per-venue profiles (`--venue hn|reddit|messenger|generic`, v2.5.0+):**
+- **HN:** full checks; essay scaffolding is the primary tell. Long, concrete, first-person is normal.
+- **Reddit:** full checks except paragraph-end beats (normal Reddit cadence, not a tell).
+- **Messenger:** fragments and beats are how people type — both checks off. Balanced, stiff and generic checks stay on; Messenger drafts have been rejected as slop too. Short length already mutes rhythm metrics.
+- **Generic:** all checks on (default).
+
+**Version diff scoring:** `python scripts/detect_slop.py --compare old.md new.md [--venue X]` reports score before → after plus three line lists: resolved (flagged before, no longer), still flagged, and new flags. Use it on every revision of a public draft so improvement is visible per line, not as a single number.
 
 ## Automated Hooks Integration
 

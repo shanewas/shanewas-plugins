@@ -22,7 +22,15 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-__version__ = "2.3.0"
+__version__ = "2.5.0"
+
+# Per-venue registers (2026-12-10): one rule set misfires across venues.
+# hn: full checks, scaffolding strictest (essay shape is the HN tell).
+# reddit: paragraph-end beats are normal Reddit cadence, not a tell.
+# messenger: short typed replies — fragments and beats are how people
+# actually type; balanced/stiff/generic checks stay (Messenger drafts
+# have been rejected as slop too). Rhythm already self-gates on length.
+VENUES = ("generic", "hn", "reddit", "messenger")
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -409,7 +417,10 @@ def mask_code(text: str) -> str:
     def blank(m: re.Match) -> str:
         return re.sub(r"[^\n]", " ", m.group())
     text = re.sub(r"```.*?```", blank, text, flags=re.DOTALL)
-    return re.sub(r"`[^`\n]*`", blank, text)
+    text = re.sub(r"`[^`\n]*`", blank, text)
+    # Indented code blocks (4+ spaces / tab) are commands, not prose: the
+    # pip-install line in a draft is a known false positive without this.
+    return re.sub(r"^(?: {4,}|\t).*$", lambda m: " " * len(m.group()), text, flags=re.MULTILINE)
 
 
 def split_sentences(prose: str) -> List[str]:
@@ -652,7 +663,8 @@ def excerpt(line: str, col: int, width: int = 70) -> str:
 
 class SlopDetector:
     def __init__(self, filepath: str, profile: Optional[Dict[str, float]] = None,
-                 profile_src: str = "", text: Optional[str] = None):
+                 profile_src: str = "", text: Optional[str] = None, venue: str = "generic"):
+        self.venue = venue if venue in VENUES else "generic"
         self.filepath = Path(filepath)
         self.text = text if text is not None else self._load_file()
         self.lines = self.text.split("\n")
@@ -713,6 +725,7 @@ class SlopDetector:
         self._analyze_structure()
         self._analyze_fragments()
         self._analyze_composed_sentences()
+        self._analyze_human_perspective()
 
         if self.is_prose:
             if cjk_share(self.text) > CJK_RHYTHM_CUTOFF:
@@ -726,6 +739,7 @@ class SlopDetector:
 
         return {
             "file": str(self.filepath),
+            "venue": self.venue,
             "findings": findings,
             "counts": {k: len(v) for k, v in findings.items()},
             "score": score,
@@ -866,6 +880,8 @@ class SlopDetector:
         alone, and precision beats recall."""
         if not self.is_prose or cjk_share(self.text) > CJK_RHYTHM_CUTOFF:
             return
+        if self.venue == "messenger":
+            return  # fragments are normal typed Messenger cadence
         body = mask_code(self.text)
         dangling, verbless = [], []
         for para in re.split(r"\n\s*\n", body):
@@ -955,7 +971,7 @@ class SlopDetector:
             # Paragraph-end beat: a short finished sentence parked after
             # longer ones to land a point ("The daemon keeps running.").
             # Typed text ends where the thought ends; placed beats are editing.
-            if len(sents) >= 3:
+            if len(sents) >= 3 and self.venue not in ("reddit", "messenger"):
                 counts = [len(tokenize(s)) for s in sents]
                 if counts[-1] <= 5 and sum(counts[:-1]) / len(counts[:-1]) >= 12:
                     beats.append(sents[-1])
@@ -977,6 +993,87 @@ class SlopDetector:
                 "description": f"{len(vague)} sentence(s) let an abstraction handle the fact instead of stating it: "
                                + "; ".join(f"'{s}'" for s in vague[:3]),
             })
+
+    # --- Human-perspective patterns (2026-12-10, from the OSS promotion
+    # HN draft cuts: detector passed v1/v2, San's ear rejected both) ---
+    _SCAFFOLDING = [
+        re.compile(r"\b(?:two|three|four|five)\s+(?:design\s+)?(?:points|things|reasons|considerations|aspects)\b[^.!?\n]{0,60}\b(?:mattered|i cared about|to me)\b", re.I),
+        re.compile(r"(?:^|[.!?]\s+)(?:two|three|four|five)\s+(?:design\s+)?(?:points|things|reasons)\s*(?:[:.\u2014-]|i\b)", re.I),
+        re.compile(r"\bi should state\b|\bstate the (?:limits|caveats|constraints) plainly\b|\blet me be (?:honest|plain|clear) about\b", re.I),
+        re.compile(r"(?:^|[.!?]\s+)through (?:these|this|the following)\s+\w+,\s", re.I),
+        re.compile(r"\bhere(?:'s| is) what (?:it|this) (?:does|is not)\b", re.I),
+    ]
+    _SCAFFOLD_HEADING = re.compile(
+        r"^\s*#{0,6}\s*(?:limits,\s*honestly|what (?:it|this) is not|in conclusion|to sum up|why it matters)\s*:?\s*$", re.I)
+    _BALANCED_CONTRAST = [
+        re.compile(r"\bnot\s+(?:just|only|merely)\b[^.!?;\n]{3,60}?\bbut\b", re.I),
+        re.compile(r"\bit is not\s+[^.!?;\n]{3,50}?,\s*it is\b", re.I),
+        re.compile(r"\b\w+(?:\s+\w+){0,3},\s+rather than\s+(?:a|an|the|being|having)\b", re.I),
+    ]
+    _PARALLEL_TRIAD = re.compile(
+        r"\b(no|the|a|an|by|for|with|without)\s+\w+(?:\s+\w+)?,\s+\1\s+\w+(?:\s+\w+)?,\s+and\s+\1\s+\w+", re.I)
+    _GENERIC_VERB = re.compile(r"\b(?:provides?|offers?|delivers?|ensures?|enables?|allows users to|helps users)\b", re.I)
+    _GENERIC_NOUN = re.compile(r"\b(?:capabilit\w+|experience|solution|platform|functionality|efficiency|productivity|seamless \w+|powerful \w+)\b", re.I)
+    _FORMAL_MARKERS = [
+        re.compile(p, re.I) for p in (
+            r"\bprovides? a mechanism\b", r"\bfacilitat\w+\b", r"\bwhereby\b",
+            r"\bin order to\b", r"\bis able to\b", r"\bhas the ability to\b",
+            r"\bprior to\b", r"\bsubsequent to\b", r"\bin the event that\b",
+            r"\ba wide range of\b", r"\bnumerous\b", r"\bindividuals\b",
+            r"\baccordingly\b", r"\bthus,\b", r"\btherefore,\b",
+            r"\badditionally,\b", r"\bregarding\b",
+        )
+    ]
+
+    def _analyze_human_perspective(self):
+        """Shapes that pass phrase checks but no reader believes a person
+        typed: essay scaffolding, balanced contrasts, tidy parallel triads,
+        generic claims with no concrete detail, and stiff over-formal
+        paraphrase (complete sentences nobody would write). Narrow, grouped
+        findings; the wider judgment stays in SKILL.md's review step."""
+        if not self.is_prose or cjk_share(self.text) > CJK_RHYTHM_CUTOFF:
+            return
+        body = mask_code(self.text)
+        scaffold, balanced, triads, generic, stiff = [], [], [], [], []
+        for ln in body.split("\n"):
+            if self._SCAFFOLD_HEADING.match(ln.strip()):
+                scaffold.append(ln.strip())
+        for para in re.split(r"\n\s*\n", body):
+            lines = [ln.strip() for ln in para.split("\n")
+                     if ln.strip() and not ln.strip().startswith("#")]
+            if not lines or all(ln.startswith(("-", "*", "|", ">")) or re.match(r"^\d+[.)]", ln) for ln in lines):
+                continue
+            for sent in split_sentences(" ".join(lines)):
+                s = sent.strip().strip("\"“”‘’'()[]")
+                if not s:
+                    continue
+                if any(rx.search(s) for rx in self._SCAFFOLDING):
+                    scaffold.append(s)
+                if any(rx.search(s) for rx in self._BALANCED_CONTRAST):
+                    balanced.append(s)
+                if self._PARALLEL_TRIAD.search(s):
+                    triads.append(s)
+                toks = tokenize(s)
+                if (len(toks) >= 10 and self._GENERIC_VERB.search(s)
+                        and self._GENERIC_NOUN.search(s)
+                        and not DIGIT_OR_SYMBOL.search(s)
+                        and not re.search(r"\s[A-Z][a-z]{2,}", s)):
+                    generic.append(s)
+                formal = sum(bool(rx.search(s)) for rx in self._FORMAL_MARKERS)
+                if formal >= 2 and len(toks) >= 12 and not CONTRACTION.search(s):
+                    stiff.append(s)
+        for issue, hits, desc in (
+            ("Essay scaffolding", scaffold, "opener/heading/transition announces structure instead of stating the fact"),
+            ("Balanced contrast construction", balanced, "'not X but Y' / ', rather than' pairing composed for symmetry"),
+            ("Tidy parallel triad", triads, "three-part list with a repeated determiner/preposition, tidier than typed prose"),
+            ("Generic claim (no concrete detail)", generic, "vague verb + abstract noun, no number, name or concrete detail in the sentence"),
+            ("Stiff over-formal paraphrase", stiff, "complete but over-formal: 2+ formal markers, no contraction; no person would write this sentence"),
+        ):
+            if hits:
+                self.findings["structure"].append({
+                    "issue": issue,
+                    "description": f"{len(hits)} hit(s) - {desc}: " + "; ".join(f"'{h}'" for h in hits[:3]),
+                })
 
     def _hot_lines(self, top: int = 5) -> List[Dict]:
         """Lines carrying the most weighted phrase hits — the best place to start editing."""
@@ -1195,7 +1292,67 @@ def selftest():
     assert not any(f["issue"] in ("Dangling auxiliary", "Verbless fragment")
                    for f in varied_r["findings"]["structure"]), varied_r["findings"]
 
+    # Human-perspective patterns (2026-12-10 HN cuts): scaffolding, balanced
+    # contrast, tidy triads, generic claims, stiff over-formal paraphrase.
+    hp = run("Two design points mattered to me. I should state the limits plainly. "
+             "The tool provides a powerful platform with broad capabilities for every workflow.")
+    assert any(f["issue"] == "Essay scaffolding" for f in hp["findings"]["structure"]), hp["findings"]
+    assert any(f["issue"] == "Generic claim (no concrete detail)" for f in hp["findings"]["structure"]), hp["findings"]
+    hp2 = run("It is not a toy, it is a serious tool for daily work, rather than a demo.")
+    assert any(f["issue"] == "Balanced contrast construction" for f in hp2["findings"]["structure"]), hp2["findings"]
+    hp3 = run("It had no session, no cookies, and no stored login on the machine at all.")
+    assert any(f["issue"] == "Tidy parallel triad" for f in hp3["findings"]["structure"]), hp3["findings"]
+    hp4 = run("The extension provides a mechanism whereby the agent is able to interact, additionally, "
+              "with pages prior to authentication in the browser session window today.")
+    assert any(f["issue"] == "Stiff over-formal paraphrase" for f in hp4["findings"]["structure"]), hp4["findings"]
+    # Approved-shape prose must not trip the new checks: personal "rather",
+    # -ing lists, and concrete sentences stay clean.
+    assert not any(f["issue"] in ("Essay scaffolding", "Balanced contrast construction",
+                                  "Tidy parallel triad", "Generic claim (no concrete detail)",
+                                  "Stiff over-formal paraphrase")
+                   for f in varied_r["findings"]["structure"]), varied_r["findings"]
+
+    # Venues: Messenger fragments pass, generic fragments flag; compare diff
+    msg = "Generation got cheap. Maintenance didn't. The build takes an hour."
+    assert any(f["issue"] == "Dangling auxiliary" for f in run(msg)["findings"]["structure"])
+    assert not any(f["issue"] == "Dangling auxiliary"
+                   for f in SlopDetector("x.md", text=msg, venue="messenger").analyze()["findings"]["structure"])
+    d = compare_texts("Two design points mattered to me. We delve into it.",
+                      "I built it because the login page kept stopping the agent.")
+    assert d["resolved"] and not d["new_flags"], d
+
     print(f"selftest ok - flat={flat_r['score']} varied={varied_r['score']}, all regression checks pass")
+
+
+def flagged_items(result: Dict) -> set:
+    """Comparable flag set for version diffs: (kind, item) pairs — phrase
+    matches plus the quoted sentences inside structure descriptions."""
+    items = set()
+    for cat, hits in result["findings"].items():
+        if cat == "structure":
+            for h in hits:
+                for q in re.findall(r"'([^']{3,})'", h.get("description", "")):
+                    items.add((h["issue"], q.strip().lower()))
+                if not re.findall(r"'([^']{3,})'", h.get("description", "")):
+                    items.add((h["issue"], h.get("description", "")[:60].lower()))
+        else:
+            for h in hits:
+                items.add((cat, h.get("match", "").lower()))
+    return items
+
+
+def compare_texts(old: str, new: str, venue: str = "generic") -> Dict:
+    """Version diff scoring: which flagged lines were fixed, which remain,
+    which are new — improvement visible per line, not just as one score."""
+    ro = SlopDetector("old.md", text=old, venue=venue).analyze()
+    rn = SlopDetector("new.md", text=new, venue=venue).analyze()
+    fo, fn = flagged_items(ro), flagged_items(rn)
+    return {
+        "venue": venue,
+        "score_before": ro["score"], "score_after": rn["score"],
+        "resolved": sorted(fo - fn), "still_flagged": sorted(fo & fn),
+        "new_flags": sorted(fn - fo),
+    }
 
 
 def collect_files(args: List[str]) -> List[str]:
@@ -1229,11 +1386,33 @@ def main():
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--fail-above", "--fail-over", dest="fail_threshold", type=int, metavar="N",
                     help="exit 1 if any file scores above N (for CI / pre-commit)")
+    ap.add_argument("--venue", choices=VENUES, default="generic",
+                    help="register profile: hn, reddit, messenger, generic (default)")
+    ap.add_argument("--zero", action="store_true",
+                    help="public-post bar: exit 1 if ANY human-perspective line is flagged (one line fails the draft)")
+    ap.add_argument("--compare", nargs=2, metavar=("OLD", "NEW"),
+                    help="diff two draft versions: lines flagged before and no longer, still flagged, new")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
 
     if args.selftest:
         selftest()
+        return
+
+    if args.compare:
+        old_p, new_p = args.compare
+        diff = compare_texts(Path(old_p).read_text(encoding="utf-8", errors="replace"),
+                             Path(new_p).read_text(encoding="utf-8", errors="replace"),
+                             venue=args.venue)
+        if args.json:
+            print(json.dumps(diff, indent=2, ensure_ascii=False))
+        else:
+            print(f"Version diff ({diff['venue']}): score {diff['score_before']} -> {diff['score_after']}")
+            for label, key in (("Resolved (flagged before, no longer)", "resolved"),
+                               ("Still flagged", "still_flagged"), ("New flags", "new_flags")):
+                print(f"\n{label} ({len(diff[key])}):")
+                for kind, item in diff[key]:
+                    print(f"  - [{kind}] {item}")
         return
 
     if args.learn:
@@ -1268,9 +1447,9 @@ def main():
     for path in files:
         try:
             if path == "-":
-                det = SlopDetector("<stdin>", profile, src, text=sys.stdin.read())
+                det = SlopDetector("<stdin>", profile, src, text=sys.stdin.read(), venue=args.venue)
             else:
-                det = SlopDetector(path, profile, src)
+                det = SlopDetector(path, profile, src, venue=args.venue)
         except OSError as e:
             print(f"skip {path}: {e}", file=sys.stderr)
             had_error = True
@@ -1290,6 +1469,13 @@ def main():
                 print(f"  {res['score']:>3}/100  {res['file']}")
             print()
 
+    if args.zero:
+        hp_issues = {"Essay scaffolding", "Balanced contrast construction",
+                     "Tidy parallel triad", "Generic claim (no concrete detail)",
+                     "Stiff over-formal paraphrase"}
+        if any(f["issue"] in hp_issues for _, r in runs for f in r["findings"].get("structure", [])):
+            print("ZERO BAR FAILED: a public draft fails on one AI-sounding line; revise and re-run until zero.")
+            sys.exit(1)
     if args.fail_threshold is not None and any(r["score"] > args.fail_threshold for _, r in runs):
         sys.exit(1)
     if had_error and not runs:
