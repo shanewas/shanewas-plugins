@@ -1,0 +1,1 @@
+The sample consisted of 214 responses collected at two sites. We don't claim the effect holds for every subgroup. But you can see the pattern clearly in the second table. 3 methods were compared across the two sites, f.i. the survey and the interview study. The results are kinda clear once the outliers are removed.

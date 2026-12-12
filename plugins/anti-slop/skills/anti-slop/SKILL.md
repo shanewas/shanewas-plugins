@@ -90,6 +90,7 @@ Apply these constraints to every email, doc, PR description, README, commit mess
 13. Sentence-structure check: any sentence that defines its subject ("X is the part that..."), mirrors its pair clause for clause, or lets an abstraction perform a tidy reporting verb ("status shows", "treats it that way")? → Restate it as an event with a concrete subject (see Sentence-Structure Slop).
 14. Beat and voice check: does any paragraph end on a short placed beat, and does the person stay the same from the first sentence to the last? → Fold beats into the flow; hold one voice throughout.
 15. Human-perspective check (2026-12-10): run the Human-Perspective Review below line by line. A detector pass is not a pass.
+16. Academic venue only: run `--venue academic` and clear every Academic finding; then hand-check the two rules the detector cannot see — comma splices and complete sentences in headings and captions (see Academic Register).
 
 ---
 
@@ -203,13 +204,33 @@ The detector (v2.4.0+) flags mechanical versions of 1, 3, 4, 5 and 6 as structur
 
 **Regression corpus:** `tests/corpus.json` + `python scripts/run_regression.py` — every rejected draft must flag its listed issues, every approved final must stay silent on all human-perspective issues. Add each new rejected/approved public draft to the corpus.
 
-**Per-venue profiles (`--venue hn|reddit|messenger|generic`, v2.5.0+):**
+**Per-venue profiles (`--venue hn|reddit|messenger|generic|academic`, v2.5.0+; academic added v2.6.0):**
 - **HN:** full checks; essay scaffolding is the primary tell. Long, concrete, first-person is normal.
 - **Reddit:** full checks except paragraph-end beats (normal Reddit cadence, not a tell).
 - **Messenger:** fragments and beats are how people type — both checks off. Balanced, stiff and generic checks stay on; Messenger drafts have been rejected as slop too. Short length already mutes rhythm metrics.
 - **Generic:** all checks on (default).
+- **Academic:** the Nyenrode formal register (section below). The casual defaults invert: contractions, direct address and sentence-initial conjunctions are violations, and the stiff-paraphrase check stands down because formal sentences are the goal.
 
 **Version diff scoring:** `python scripts/detect_slop.py --compare old.md new.md [--venue X]` reports score before → after plus three line lists: resolved (flagged before, no longer), still flagged, and new flags. Use it on every revision of a public draft so improvement is visible per line, not as a single number.
+
+### Academic Register (2026-12-12 — the Nyenrode rules)
+
+Source: "8 simple rules for academic writing in English", Nyenrode Business University (nyenrode.nl). These rules govern papers, theses, grant applications and formal reports — any text whose credibility depends on sounding learned and serious. They are a venue, not a global upgrade: several of them invert the casual-venue directives above, and applying them to a forum reply or a chat message would itself be slop, because the register would mismatch the venue.
+
+#### The eight rules
+
+1. **Write all words in full.** No contractions: "do not", "is not", "will not". Direct quotations are exempt.
+2. **Keep a formal style.** Prefer Latin-origin words ("investigate", not "look into"), proper quantifiers ("far better", not "way better"), and no slang or filler words ("kinda", "pretty much").
+3. **Do not address the reader.** No "you". Use impersonal structures instead: sentences beginning with "it" and "there", the passive voice, and nouns.
+4. **Avoid "I" and "we"** except when explaining the set-up of the research in the introduction or the methods section. "We" is permitted only when it refers to the authors.
+5. **Do not begin a sentence with an abbreviation or a number in digits.** Spell the number out or restructure the sentence.
+6. **Do not begin a sentence with a FANBOYS conjunction** (for, and, nor, but, or, yet, so). Use "Moreover", "Furthermore", "However", "Nevertheless", "Alternatively", "Therefore" instead.
+7. **Write complete sentences.** Every sentence carries a subject and a verb, and two independent sentences are never joined by a comma alone — a comma splice is an error, not a style choice. Join with a subordinating conjunction (although, if, when, after, before) or a coordinating conjunction.
+8. **Use only abbreviations that exist in English.** "For example" is rendered "e.g."; forms such as "f.i." do not exist in English and mark the writer as a non-native speaker instantly.
+
+What the detector does (`--venue academic`, v2.6.0): rules 1, 2 (informal words only), 3, 4, 5, 6 and 8 are flagged mechanically as "Academic: …" findings, and the stiff-paraphrase check is disabled because formal, contraction-free sentences are the target register here. Rule 7 is only half mechanical: the fragment checks catch verbless sentences, but comma splices are a hand check — scan every comma that joins two clauses and confirm a conjunction follows it. First person is flagged for review, not condemned: an "I" in the methods section is legal, the same "I" in the results section is not, and only the author knows which section a sentence sits in.
+
+Generation guidance for academic drafts: draft in the impersonal register from the first line rather than converting casual prose afterwards — conversion leaves "you" in subordinate clauses and contractions in the sentences nobody re-reads. Keep the concrete-detail rule from the human-perspective review: formality is not a licence for vague claims, and a formal sentence with no number, name or method in it is still generic.
 
 ## Automated Hooks Integration
 

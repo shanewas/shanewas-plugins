@@ -22,7 +22,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-__version__ = "2.5.0"
+__version__ = "2.6.0"
 
 # Per-venue registers (2026-12-10): one rule set misfires across venues.
 # hn: full checks, scaffolding strictest (essay shape is the HN tell).
@@ -30,7 +30,11 @@ __version__ = "2.5.0"
 # messenger: short typed replies — fragments and beats are how people
 # actually type; balanced/stiff/generic checks stay (Messenger drafts
 # have been rejected as slop too). Rhythm already self-gates on length.
-VENUES = ("generic", "hn", "reddit", "messenger")
+# academic (2026-12-12): the Nyenrode formal register — the casual-venue
+# defaults invert. Contractions, direct address and sentence-initial
+# conjunctions are violations there, and formal sentences are the goal,
+# so the stiff-paraphrase check stands down. See _analyze_academic_register.
+VENUES = ("generic", "hn", "reddit", "messenger", "academic")
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -726,6 +730,7 @@ class SlopDetector:
         self._analyze_fragments()
         self._analyze_composed_sentences()
         self._analyze_human_perspective()
+        self._analyze_academic_register()
 
         if self.is_prose:
             if cjk_share(self.text) > CJK_RHYTHM_CUTOFF:
@@ -1069,6 +1074,83 @@ class SlopDetector:
             ("Generic claim (no concrete detail)", generic, "vague verb + abstract noun, no number, name or concrete detail in the sentence"),
             ("Stiff over-formal paraphrase", stiff, "complete but over-formal: 2+ formal markers, no contraction; no person would write this sentence"),
         ):
+            if issue == "Stiff over-formal paraphrase" and self.venue == "academic":
+                continue  # formal is the target register in academic writing
+            if hits:
+                self.findings["structure"].append({
+                    "issue": issue,
+                    "description": f"{len(hits)} hit(s) - {desc}: " + "; ".join(f"'{h}'" for h in hits[:3]),
+                })
+
+    # --- Academic register (2026-12-12, Nyenrode's 8 rules for academic
+    # writing in English, nyenrode.nl). Runs only under --venue academic.
+    # The mechanically checkable rules are flagged here; two rules stay
+    # manual (SKILL.md): complete sentences are already covered by the
+    # fragment checks, and comma splices cannot be detected by pattern
+    # without unacceptable false positives. ---
+    _CONTRACTION = re.compile(
+        r"\b[A-Za-z]+(?:n't|'re|'ve|'ll|'m)\b|\b(?:it's|that's|let's|here's|there's)\b",
+        re.IGNORECASE)
+    _FANBOYS_START = re.compile(
+        r"^(and|but|so|or|yet|nor)\b|^for\b(?!\s+(example|instance)\b)",
+        re.IGNORECASE)
+    _DIGIT_OR_ABBR_START = re.compile(r"^\d|^(e\.g\.|i\.e\.)", re.IGNORECASE)
+    _DIRECT_ADDRESS = re.compile(r"\byou\b|\byour\b|\byours\b", re.IGNORECASE)
+    _FIRST_PERSON = re.compile(r"\bI\b|\b[Ww]e\b|\b[Uu]s\b|\b[Oo]ur\b|\b[Oo]urs\b")
+    _INFORMAL_WORD = re.compile(
+        r"\b(?:kinda|gonna|wanna|gotta|yeah|lots of)\b|\bway better\b|\bpretty much\b",
+        re.IGNORECASE)
+    _NON_ENGLISH_ABBR = re.compile(r"\bf\.i\.(?!\w)")
+
+    def _analyze_academic_register(self):
+        """Nyenrode formal-register violations. Academic venue only: the
+        casual-venue defaults (use contractions, address the reader, avoid
+        stiff formality) invert here. Precision over recall, as elsewhere:
+        first person is flagged for review, not condemned — the rule
+        permits it in the introduction and methods sections."""
+        if self.venue != "academic":
+            return
+        if not self.is_prose or cjk_share(self.text) > CJK_RHYTHM_CUTOFF:
+            return
+        body = mask_code(self.text)
+        contractions, fanboys, starts, address, first, informal, abbr = [], [], [], [], [], [], []
+        for para in re.split(r"\n\s*\n", body):
+            lines = [ln.strip() for ln in para.split("\n")
+                     if ln.strip() and not ln.strip().startswith("#")]
+            if not lines:
+                continue
+            if all(ln.startswith(("-", "*", "|", ">")) or re.match(r"^\d+[.)]", ln)
+                   for ln in lines):
+                continue  # lists and tables are exempt, as in the other checks
+            for sent in split_sentences(" ".join(lines)):
+                s = sent.strip().strip("\"“”‘’'()[]")
+                if not s or s.startswith(("#", "-", "*", "|")):
+                    continue
+                if self._CONTRACTION.search(s):
+                    contractions.append(s)
+                first_word = s.split(None, 1)[0] if s.split() else ""
+                if self._FANBOYS_START.match(s):
+                    fanboys.append(s)
+                if self._DIGIT_OR_ABBR_START.match(s):
+                    starts.append(s)
+                if self._DIRECT_ADDRESS.search(s):
+                    address.append(s)
+                if self._FIRST_PERSON.search(s):
+                    first.append(s)
+                if self._INFORMAL_WORD.search(s):
+                    informal.append(s)
+        # Checked on the whole text, not per sentence: the sentence
+        # splitter breaks "f.i." apart at its internal periods.
+        abbr = self._NON_ENGLISH_ABBR.findall(body)
+        for issue, hits, desc in (
+            ("Academic: contraction", contractions, "contractions are written out in full in academic writing (do not, is not, will not)"),
+            ("Academic: sentence-initial conjunction", fanboys, "a sentence does not begin with a FANBOYS conjunction; use Moreover, However, Therefore and similar adverbs"),
+            ("Academic: sentence starts with digit or abbreviation", starts, "a sentence does not begin with a digit or an abbreviation such as e.g."),
+            ("Academic: direct address", address, "the reader is not addressed directly; use impersonal structures (it, there, the passive, nouns)"),
+            ("Academic: first person", first, "I/we are avoided outside the introduction and methods sections; check each use belongs there"),
+            ("Academic: informal word", informal, "informal words and fillers break the formal style; use Latin-origin words and proper quantifiers"),
+            ("Academic: non-English abbreviation", abbr, "only abbreviations that exist in English are used (f.i. does not; use e.g.)"),
+        ):
             if hits:
                 self.findings["structure"].append({
                     "issue": issue,
@@ -1320,6 +1402,23 @@ def selftest():
     d = compare_texts("Two design points mattered to me. We delve into it.",
                       "I built it because the login page kept stopping the agent.")
     assert d["resolved"] and not d["new_flags"], d
+
+    # Academic venue (2026-12-12, Nyenrode rules): contractions, FANBOYS
+    # sentence starts and direct address flag only under --venue academic;
+    # the stiff-paraphrase check stands down there.
+    acad_bad = ("The results don't hold for the full sample. But you can see the effect "
+                "in the second table. 3 methods were compared in the study.")
+    acad = SlopDetector("x.md", text=acad_bad, venue="academic").analyze()
+    assert any(f["issue"] == "Academic: contraction" for f in acad["findings"]["structure"]), acad["findings"]
+    assert any(f["issue"] == "Academic: sentence-initial conjunction" for f in acad["findings"]["structure"]), acad["findings"]
+    assert any(f["issue"] == "Academic: direct address" for f in acad["findings"]["structure"]), acad["findings"]
+    assert any(f["issue"] == "Academic: sentence starts with digit or abbreviation" for f in acad["findings"]["structure"]), acad["findings"]
+    assert not any(f["issue"].startswith("Academic:")
+                   for f in run(acad_bad)["findings"]["structure"])
+    stiff_text = ("The extension provides a mechanism whereby the agent is able to interact, additionally, "
+                  "with pages prior to authentication in the browser session window today.")
+    assert not any(f["issue"] == "Stiff over-formal paraphrase"
+                   for f in SlopDetector("x.md", text=stiff_text, venue="academic").analyze()["findings"]["structure"])
 
     print(f"selftest ok - flat={flat_r['score']} varied={varied_r['score']}, all regression checks pass")
 
