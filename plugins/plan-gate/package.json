@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-plan-gate",
+  "version": "1.1.0",
+  "description": "Pre-flight quality gate and review audit for technical implementation plans (/plan). Run before presenting any plan to the user to guarantee 10/10 scores on Scope Discipline, Security Fundamentals, Hermetic Testing, Design Simplicity, and Specification Quality on the first.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

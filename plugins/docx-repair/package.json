@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-docx-repair",
+  "version": "1.1.0",
+  "description": "Fix corrupted .docx files that won't open in Word \u2014 unpack, repair XML.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

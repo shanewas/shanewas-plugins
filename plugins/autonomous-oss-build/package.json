@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-autonomous-oss-build",
+  "version": "1.1.0",
+  "description": "Orchestrate end-to-end open-source software builds autonomously \u2014 research the landscape, design the architecture, debate trade-offs, implement, benchmark, and ship. Use when the user says 'build this OSS for me', 'ship a release-worthy [project]', 'autonomously build [X]'.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-blocked-session-instruction-recovery",
+  "version": "1.1.0",
+  "description": "Recover every user instruction dropped during a platform block or nonsense refusal episode by inventorying, verifying and resuming each one when the session returns, so the user never has to repeat work.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

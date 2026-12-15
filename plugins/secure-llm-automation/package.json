@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-secure-llm-automation",
+  "version": "1.1.0",
+  "description": "Patterns for LLM automation processing untrusted input with prompt injection resistance.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

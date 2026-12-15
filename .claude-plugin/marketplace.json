@@ -139,7 +139,366 @@
       "source": "./plugins/grounded-planning",
       "category": "productivity",
       "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "autonomous-execution-permission-preflight",
+      "description": "Check that the scheduled, delegated or relaunched executor itself holds the approvals and sign in the work needs, and use the designated device, browser or network route before launching autonomous work or declaring a device or service unavailable.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/autonomous-execution-permission-preflight",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "blocked-session-instruction-recovery",
+      "description": "Recover every user instruction dropped during a platform block or nonsense refusal episode by inventorying, verifying and resuming each one when the session returns, so the user never has to repeat work.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/blocked-session-instruction-recovery",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "checks-that-can-fail",
+      "description": "Design every verification check and regression test so it can fail, by proving it fails on bad input and asserting exact values, so a passing check means the guarded thing actually works.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/checks-that-can-fail",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "coding-token-pool-preflight",
+      "description": "Verify the designated coding agent binary, model and token pool before launching delegated coding work so the work never runs on the wrong provider quota or a pay as you go key.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/coding-token-pool-preflight",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "delegated-worker-state-reconciliation",
+      "description": "Reconcile the real state of work left by a delegated or background worker that crashed, timed out or reported inaccurately, by checking the tree, commits and deploy heads before reporting status or rerunning anything.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/delegated-worker-state-reconciliation",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "live-status-verification",
+      "description": "Verify the current live state of an alarm, sync, message, job or open item from its source in this turn before stating it as fact instead of repeating a summary or an earlier turn.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/live-status-verification",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "module-split-render-guard",
+      "description": "Guard a split or extraction of a large code file with name resolution and render path checks before deploying, so missing imports that syntax checks and unit suites miss never reach production.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/module-split-render-guard",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "outgoing-draft-pre-send-gate",
+      "description": "Gate private Messenger, mail and chat drafts through send authorization, fact, attribution and anti-slop checks before they are sent or shown as ready.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/outgoing-draft-pre-send-gate",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "portal-submission-handoff",
+      "description": "Complete a government or institutional web portal submission that may fail silently, by inventorying every field, verifying whether anything was recorded, and handing the final click to the user when a native dialog blocks automation.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/portal-submission-handoff",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "post-fix-adversarial-verification",
+      "description": "After shipping a code fix, re-verify the fix itself by proving the edit landed, sweeping sibling paths for the old behaviour and executing the real code path, so an incomplete or unlanded fix is caught by the next check instead of reaching users.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/post-fix-adversarial-verification",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "pr-content-verification-gate",
+      "description": "Verify every claim, table cell and template checklist item in a pull request title and description against its named source before posting or updating it.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/pr-content-verification-gate",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "scanner-safe-secret-examples",
+      "description": "Write test fixtures, notes and documentation about tokens and passwords in shapes that secret scanners cannot mistake for real credentials, so pushes and memory syncs are not blocked by fake examples.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/scanner-safe-secret-examples",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "separated-content-memory-gate",
+      "description": "Keep content from chats or topics the user has designated as separate out of central memory, daily logs, synced vaults, briefings and follow-ups by checking the source before any memory write or summary.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/separated-content-memory-gate",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "store-account-preflight",
+      "description": "Verify the signed in store account and publisher match the account designated for a release before any enrollment, creation or upload in a developer store console.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/store-account-preflight",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "transaction-nature-provenance",
+      "description": "Trace a bank credit, tracker column or other money record to its source before naming it income, a refund, a transfer, a loan or a cost, and keep it unknown until the source settles it.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/transaction-nature-provenance",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "user-voice-public-writing",
+      "description": "Produce public posts and replies that the user accepts as their own voice by starting from their rough lines and editing lightly instead of composing polished drafts from scratch.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/user-voice-public-writing",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "work-repo-personal-artifact-gate",
+      "description": "Keep personal URLs, accounts and paths out of work or third party repositories by vendoring needed tools in repo and scanning the diff and the branch history before any push or pull request.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/work-repo-personal-artifact-gate",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "ai-detection",
+      "description": "Detect AI-generated text via perplexity, burstiness, stylometric features.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/ai-detection",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "autonomous-oss-build",
+      "description": "Orchestrate end-to-end open-source software builds autonomously \u2014 research the landscape, design the architecture, debate trade-offs, implement, benchmark, and ship. Use when the user says 'build this OSS for me', 'ship a release-worthy [project]', 'autonomously build [X]'.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/autonomous-oss-build",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "claim-verification",
+      "description": "Verify factual claims before stating them \u2014 job status, server state, tool results. Auto-triggers on checkable claims.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/claim-verification",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "docx-repair",
+      "description": "Fix corrupted .docx files that won't open in Word \u2014 unpack, repair XML.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/docx-repair",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "file-delivery",
+      "description": "Send files through messaging platforms via MEDIA: tags \u2014 creation, safe paths, delivery.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/file-delivery",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "frontier-coding-agents",
+      "description": "Delegate complex coding tasks to external agents (Grok Build, OpenCode, etc.) with structured delegation.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/frontier-coding-agents",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "plan-gate",
+      "description": "Pre-flight quality gate and review audit for technical implementation plans (/plan). Run before presenting any plan to the user to guarantee 10/10 scores on Scope Discipline, Security Fundamentals, Hermetic Testing, Design Simplicity, and Specification Quality on the first.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/plan-gate",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "reader-load-audit",
+      "description": "Audits a finished draft for reader mental load before publishing \u2014 outcome-first structure, first-touch term explanations, flat difficulty curve, concrete numbers over adjectives, no echo ending. Use on any public or explanatory draft (Qiita/Zenn/dev.to/blog posts, tutorials.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/reader-load-audit",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "react-browser-extension-hydration",
+      "description": "Fix React form hydration mismatch caused by browser extensions (LastPass, 1Password, Bitwarden, Dashlane) injecting DOM into form fields after page load. Class-level fix pattern with mount-gate + Rules of Hooks ordering, plus a reliable headless-browser verification path.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/react-browser-extension-hydration",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "secure-llm-automation",
+      "description": "Patterns for LLM automation processing untrusted input with prompt injection resistance.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/secure-llm-automation",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "spec-writer",
+      "description": "Convert vague requirements into structured technical specs (functional, non-functional, data models, API contracts, edge cases, acceptance criteria), or write a program spec / \u30d7\u30ed\u30b0\u30e9\u30e0\u4ed5\u69d8\u66f8 from existing code in a house template with status, drift and review passes.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/spec-writer",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "terse-review",
+      "description": "Use when reviewing a diff, branch, file, or directory and you want terse one-line findings grouped by severity with a confidence floor of 80. Triggers on '/terse-review', 'review this code', 'audit this file', 'review the diff', 'code review', or any request to review code.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/terse-review",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
+    },
+    {
+      "name": "third-party-ai-cli-integration",
+      "description": "Install, authenticate, and verify a third-party AI CLI on this VPS \u2014 content-generation tools (text/image/video/music/speech), not coding agents. Covers package verification on npm/PyPI/Homebrew, key shape validation before use, secret-handling on the command line (since most.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Shanewas Ahmed",
+        "email": "shanewasahmed@gmail.com"
+      },
+      "source": "./plugins/third-party-ai-cli-integration",
+      "category": "productivity",
+      "homepage": "https://github.com/shanewas/shanewas-plugins"
     }
   ]
 }
-

@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-scanner-safe-secret-examples",
+  "version": "1.1.0",
+  "description": "Write test fixtures, notes and documentation about tokens and passwords in shapes that secret scanners cannot mistake for real credentials, so pushes and memory syncs are not blocked by fake examples.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

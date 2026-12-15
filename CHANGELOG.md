@@ -8,6 +8,7 @@ and the catalog uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- 30 skills from the local library join the catalog as plugins at 1.1.0: the 17 verification and gate skills (live-status-verification, checks-that-can-fail, outgoing-draft-pre-send-gate and the rest) plus ai-detection, claim-verification, plan-gate, reader-load-audit, spec-writer, terse-review and 7 more. Each ships as a skill-only package scaffolded with add-plugin.sh; the learned skills publish their SKILL.md only, without the local learning metadata.
 - `anti-slop` 1.6.0: sentence-structure slop. The detector (2.3.0) now
   flags definition frames ("X is the part that..."), vague handling verbs
   ("treats it that way") and paragraph-end beats — complete, grammatical

@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-third-party-ai-cli-integration",
+  "version": "1.1.0",
+  "description": "Install, authenticate, and verify a third-party AI CLI on this VPS \u2014 content-generation tools (text/image/video/music/speech), not coding agents. Covers package verification on npm/PyPI/Homebrew, key shape validation before use, secret-handling on the command line (since most.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-claim-verification",
+  "version": "1.1.0",
+  "description": "Verify factual claims before stating them \u2014 job status, server state, tool results. Auto-triggers on checkable claims.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

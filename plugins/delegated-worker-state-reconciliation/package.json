@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-delegated-worker-state-reconciliation",
+  "version": "1.1.0",
+  "description": "Reconcile the real state of work left by a delegated or background worker that crashed, timed out or reported inaccurately, by checking the tree, commits and deploy heads before reporting status or rerunning anything.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-module-split-render-guard",
+  "version": "1.1.0",
+  "description": "Guard a split or extraction of a large code file with name resolution and render path checks before deploying, so missing imports that syntax checks and unit suites miss never reach production.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

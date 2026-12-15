@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-transaction-nature-provenance",
+  "version": "1.1.0",
+  "description": "Trace a bank credit, tracker column or other money record to its source before naming it income, a refund, a transfer, a loan or a cost, and keep it unknown until the source settles it.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

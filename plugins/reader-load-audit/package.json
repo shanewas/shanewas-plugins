@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-reader-load-audit",
+  "version": "1.1.0",
+  "description": "Audits a finished draft for reader mental load before publishing \u2014 outcome-first structure, first-touch term explanations, flat difficulty curve, concrete numbers over adjectives, no echo ending. Use on any public or explanatory draft (Qiita/Zenn/dev.to/blog posts, tutorials.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

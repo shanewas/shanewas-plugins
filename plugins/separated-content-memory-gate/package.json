@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-separated-content-memory-gate",
+  "version": "1.1.0",
+  "description": "Keep content from chats or topics the user has designated as separate out of central memory, daily logs, synced vaults, briefings and follow-ups by checking the source before any memory write or summary.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

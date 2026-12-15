@@ -1,0 +1,11 @@
+{
+  "name": "@shanewas/plugin-ai-detection",
+  "version": "1.1.0",
+  "description": "Detect AI-generated text via perplexity, burstiness, stylometric features.",
+  "author": "Shanewas Ahmed <shanewasahmed@gmail.com>",
+  "license": "MIT",
+  "main": "plugin.js",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  }
+}

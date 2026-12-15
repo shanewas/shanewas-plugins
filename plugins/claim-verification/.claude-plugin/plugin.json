@@ -1,0 +1,9 @@
+{
+  "name": "claim-verification",
+  "description": "Verify factual claims before stating them \u2014 job status, server state, tool results. Auto-triggers on checkable claims.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Shanewas Ahmed",
+    "email": "shanewasahmed@gmail.com"
+  }
+}
